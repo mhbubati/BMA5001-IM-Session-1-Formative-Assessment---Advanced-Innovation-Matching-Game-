@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="BSU London Advanced Innovation Matching Game - Drag & drop learning experience"/>
+  <title>🎯 BSU London | Advanced Innovation Matching 🧩</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ===== GLOBAL STYLES ===== */
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Montserrat',sans-serif}
+    :root{--primary:#2F74A5;--secondary:#4CA6D9;--dark:#1E2B44;--light:#d9e3f2;--success:#4CAF50;--warning:#FF9800;--error:#f07b7b;--gold:#FFD700;--card:#ffffff;--item-bg:#E7F1FF;--hint-bg:#fff7da}
+    
+    body{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:var(--dark);line-height:1.6;overflow-x:hidden;min-height:100vh;position:relative;padding:0;transition:background .4s ease,color .4s ease}
+    body.dark{--primary:#4CA6D9;--secondary:#87CEFA;--dark:#f4faff;--light:#2F3E5C;--card:#2F3E5C;--item-bg:#3a4c71;--hint-bg:#4a5a81;background:linear-gradient(135deg,#1E2B44 0%,#2F3E5C 100%);color:var(--dark)}
+    
+    /* Animated Background */
+    .bg-animation{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;overflow:hidden;pointer-events:none}
+    .bg-animation .floating-shape{position:absolute;border-radius:50%;opacity:0.1;animation:float 20s infinite ease-in-out}
+    .bg-animation .floating-shape:nth-child(1){width:80px;height:80px;background:#fff;top:10%;left:10%;animation-delay:0s}
+    .bg-animation .floating-shape:nth-child(2){width:120px;height:120px;background:#FFD700;top:60%;left:80%;animation-delay:2s}
+    .bg-animation .floating-shape:nth-child(3){width:60px;height:60px;background:#4CA6D9;top:40%;left:60%;animation-delay:4s}
+    .bg-animation .floating-shape:nth-child(4){width:100px;height:100px;background:#fff;top:80%;left:20%;animation-delay:6s}
+    .bg-animation .floating-shape:nth-child(5){width:70px;height:70px;background:#FF9800;top:20%;left:70%;animation-delay:8s}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-30px) rotate(90deg)}50%{transform:translateY(0) rotate(180deg)}75%{transform:translateY(30px) rotate(270deg)}}
+    
+    /* Particle Canvas */
+    #particle-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+    
+    .skip-link{position:absolute;top:-40px;left:0;background:var(--primary);color:#fff;padding:8px 16px;z-index:100;transition:top .3s}
+    .skip-link:focus{top:0}
+    
+    /* ===== HEADER ===== */
+    #header{width:100%;background:rgba(30,43,68,0.95);backdrop-filter:blur(10px);color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+    #game-title{font-size:1.6rem;font-weight:800;color:#ffffff;text-shadow:2px 2px 4px rgba(0,0,0,0.5)}
+    #themeToggle{padding:10px 18px;font-size:0.9rem;cursor:pointer;border-radius:25px;background:linear-gradient(135deg,var(--primary) 0%,var(--secondary) 100%);color:white;border:none;transition:all .3s;box-shadow:0 2px 10px rgba(0,0,0,0.2)}
+    #themeToggle:hover{transform:translateY(-2px);box-shadow:0 4px 15px rgba(0,0,0,0.3)}
+    #themeToggle:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+    
+    /* ===== MAIN CONTAINER ===== */
+    .game-container{max-width:1200px;margin:0 auto;padding:30px 20px;position:relative;z-index:1}
+    
+    /* ===== INSTRUCTIONS CARD ===== */
+    .instructions-card{background:rgba(255,255,255,0.95);backdrop-filter:blur(20px);border-radius:20px;padding:25px;box-shadow:0 20px 60px rgba(0,0,0,0.3);border:2px solid rgba(255,255,255,0.3);margin-bottom:30px;animation:cardFloat 6s ease-in-out infinite}
+    body.dark .instructions-card{background:rgba(47,62,92,0.95);border-color:rgba(255,255,255,0.2)}
+    @keyframes cardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    
+    .instructions-card h2{font-size:1.5rem;font-weight:700;background:linear-gradient(135deg,var(--dark) 0%,var(--primary) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:15px}
+    .instructions-card p{font-size:1rem;margin-bottom:10px;color:var(--dark)}
+    body.dark .instructions-card p{color:#f4faff}
+    
+    .badge{display:inline-block;background:linear-gradient(135deg,var(--gold) 0%,#FFA500 100%);color:var(--dark);padding:6px 12px;border-radius:15px;font-weight:700;font-size:0.85rem;margin:5px 3px;box-shadow:0 2px 8px rgba(255,215,0,0.4)}
+    
+    /* ===== GAME AREA ===== */
+    #game-area{display:flex;flex-wrap:wrap;gap:25px;justify-content:center}
+    
+    .column{width:100%;max-width:550px;background:rgba(255,255,255,0.95);backdrop-filter:blur(20px);border-radius:20px;padding:25px;box-shadow:0 20px 60px rgba(0,0,0,0.3);border:2px solid rgba(255,255,255,0.3)}
+    body.dark .column{background:rgba(47,62,92,0.95);border-color:rgba(255,255,255,0.2)}
+    
+    .column h2{font-size:1.3rem;font-weight:700;color:var(--primary);margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid var(--light)}
+    
+    /* ===== DRAGGABLE ITEMS ===== */
+    #examples{display:flex;flex-wrap:wrap;gap:12px;min-height:100px}
+    
+    .item{padding:14px 18px;background:var(--item-bg);border:2px solid var(--primary);border-radius:12px;cursor:grab;font-weight:600;font-size:0.95rem;transition:all .3s ease;user-select:none;touch-action:none}
+    .item:active{cursor:grabbing;transform:scale(1.03);box-shadow:0 5px 20px rgba(47,116,165,0.3)}
+    .item.dragging{opacity:0.8;transform:scale(1.05);box-shadow:0 8px 25px rgba(47,116,165,0.5);z-index:100}
+    .item.correct{background:linear-gradient(135deg,var(--success) 0%,#66BB6A 100%)!important;border-color:var(--success)!important;color:#fff;animation:correctPop 0.5s ease}
+    .item.incorrect{background:linear-gradient(135deg,var(--error) 0%,#EF5350 100%)!important;border-color:var(--error)!important;color:#fff;animation:shake 0.5s ease}
+    @keyframes correctPop{0%{transform:scale(0.95)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+    
+    /* ===== DROP ZONES ===== */
+    .dropzone{min-height:70px;border:3px dashed var(--light);margin:15px 0;padding:15px;border-radius:12px;background:rgba(255,255,255,0.5);transition:all .3s ease;position:relative}
+    body.dark .dropzone{background:rgba(255,255,255,0.1)}
+    .dropzone.hovered{background:rgba(76,166,217,0.2);border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,116,165,0.2)}
+    .dropzone.has-items{border-style:solid;background:rgba(255,255,255,0.8)}
+    body.dark .dropzone.has-items{background:rgba(255,255,255,0.15)}
+    
+    .dropzone-label{font-weight:700;color:var(--primary);margin-bottom:8px;display:block;font-size:1rem}
+    
+    /* ===== HINT BOX ===== */
+    .hint{font-size:0.85rem;margin-top:8px;padding:10px 12px;background:var(--hint-bg);border-left:4px solid var(--warning);border-radius:8px;color:var(--dark);animation:fadeInHint 0.4s ease}
+    body.dark .hint{background:#4a5a81;color:#f4faff}
+    @keyframes fadeInHint{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+    
+    /* ===== CONTROLS ===== */
+    #controls{text-align:center;margin:30px 0}
+    .primary-btn{background:linear-gradient(135deg,var(--primary) 0%,var(--secondary) 100%);color:#fff;border:none;padding:14px 32px;margin:10px;font-size:1.1rem;font-weight:700;border-radius:25px;cursor:pointer;transition:all .3s ease;outline:2px solid transparent;outline-offset:2px;box-shadow:0 4px 15px rgba(47,116,165,0.4);position:relative;overflow:hidden}
+    .primary-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);transition:left .5s}
+    .primary-btn:hover::before{left:100%}
+    .primary-btn:hover{transform:translateY(-3px);box-shadow:0 8px 25px rgba(47,116,165,0.6)}
+    .primary-btn:active{transform:translateY(-1px)}
+    .primary-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+    .primary-btn:disabled{background:linear-gradient(135deg,#a0aec0 0%,#cbd5e0 100%);cursor:not-allowed;transform:none;box-shadow:none}
+    
+    /* ===== RESULT & PROGRESS ===== */
+    #result{background:linear-gradient(135deg,var(--light) 0%,#fff 100%);border-radius:15px;padding:20px;margin:25px 0;text-align:center;border-left:5px solid var(--primary);animation:slideIn 0.6s ease-out}
+    body.dark #result{background:linear-gradient(135deg,#2F3E5C 0%,#3a4c71 100%)}
+    @keyframes slideIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+    #result h3{font-size:1.5rem;margin-bottom:8px;color:var(--dark)}
+    body.dark #result h3{color:#f4faff}
+    #result .score{font-size:2rem;font-weight:800;color:var(--primary);display:block;margin:10px 0}
+    #result .message{font-size:1rem;color:var(--dark)}
+    body.dark #result .message{color:#f4faff}
+    
+    .progress-container{background:rgba(255,255,255,0.1);backdrop-filter:blur(5px);padding:15px;margin:20px 0;border-radius:12px}
+    .progress-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+    .progress-item{width:32px;height:32px;background:rgba(255,255,255,0.3);border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:0.75rem;transition:all .3s;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+    .progress-item.completed{background:var(--success);border-color:#fff;animation:completeBounce 0.5s ease-out}
+    .progress-item.incorrect{background:var(--error);border-color:#fff}
+    @keyframes completeBounce{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+    
+    /* ===== SUCCESS RIBBON ===== */
+    #successRibbon{position:fixed;top:-100px;left:0;width:100%;background:linear-gradient(135deg,var(--success) 0%,#66BB6A 100%);color:#fff;padding:18px;text-align:center;font-size:1.3rem;font-weight:700;box-shadow:0 4px 20px rgba(0,0,0,0.3);transition:top 0.6s ease;z-index:999;display:flex;align-items:center;justify-content:center;gap:10px}
+    #successRibbon.show{top:0}
+    
+    /* ===== CONFETTI ===== */
+    #confetti-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:1000}
+    
+    /* ===== SCORE HISTORY ===== */
+    #scoreHistory{background:rgba(255,255,255,0.9);border-radius:12px;padding:20px;margin-top:25px;text-align:center}
+    body.dark #scoreHistory{background:rgba(47,62,92,0.9)}
+    #scoreHistory h4{margin-bottom:12px;color:var(--primary)}
+    #scoreHistory ul{list-style:none;padding:0;margin:0}
+    #scoreHistory li{padding:8px 0;border-bottom:1px solid var(--light);font-size:0.95rem}
+    #scoreHistory li:last-child{border-bottom:none}
+    
+    /* ===== RESET LINK ===== */
+    .reset-link{display:block;text-align:center;margin-top:20px;font-size:0.9rem;color:var(--dark);opacity:0.7;cursor:pointer;text-decoration:underline}
+    body.dark .reset-link{color:#f4faff}
+    .reset-link:hover{opacity:1;color:var(--primary)}
+    
+    /* ===== RESPONSIVE ===== */
+    @media(max-width:768px){
+      #header{padding:12px 15px;flex-direction:column;gap:10px}
+      #game-title{font-size:1.3rem}
+      .game-container{padding:20px 10px}
+      .instructions-card,.column{padding:20px}
+      .item{padding:12px 15px;font-size:0.9rem}
+      .dropzone{min-height:60px;padding:12px}
+      .primary-btn{width:100%;padding:12px 24px}
+      .progress-item{width:28px;height:28px;font-size:0.7rem}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+    @media(prefers-contrast:high){.item,.dropzone,.primary-btn{border-width:3px}}
+    
+    /* ===== SPARKLE EFFECT ===== */
+    .sparkle{position:absolute;width:4px;height:4px;background:#fff;border-radius:50%;animation:sparkle 1.5s linear forwards;pointer-events:none;z-index:50}
+    @keyframes sparkle{0%{opacity:1;transform:scale(0)}50%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(0)}}
+  </style>
+</head>
+<body>
+  <a href="#game-area" class="skip-link">Skip to main content</a>
+  
+  <!-- Animated Background -->
+  <div class="bg-animation">
+    <div class="floating-shape"></div>
+    <div class="floating-shape"></div>
+    <div class="floating-shape"></div>
+    <div class="floating-shape"></div>
+    <div class="floating-shape"></div>
+  </div>
+  <canvas id="particle-canvas"></canvas>
+  
+  <header id="header" role="banner">
+    <h1 id="game-title">🎯 Advanced Innovation Matching 🧩</h1>
+    <button id="themeToggle" aria-label="Toggle dark mode">🌙 Dark Mode</button>
+  </header>
+  
+  <div class="game-container">
+    <!-- Instructions Card -->
+    <div class="instructions-card">
+      <h2>How to Play 🎮</h2>
+      <p><strong>Drag</strong> each innovation example into the matching <strong>type box</strong>.</p>
+      <div style="margin:15px 0">
+        <span class="badge">📦 Product</span>
+        <span class="badge">⚙️ Process</span>
+        <span class="badge">🤝 Service</span>
+        <span class="badge">📢 Marketing</span>
+      </div>
+      <p style="font-size:0.95rem;color:#666">
+        ✅ Instant feedback • 💡 Helpful hints • 🔄 Try again anytime • 🎊 Confetti on perfect score!
+      </p>
+    </div>
+    
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    
+    <!-- Game Area -->
+    <div id="game-area">
+      <!-- Examples Column -->
+      <div class="column">
+        <h2>🎯 Innovation Examples</h2>
+        <div id="examples" role="list" aria-label="Draggable innovation examples"></div>
+      </div>
+      
+      <!-- Drop Zones Column -->
+      <div class="column">
+        <h2>📋 Innovation Types</h2>
+        
+        <span class="dropzone-label">📦 Product Innovation</span>
+        <div class="dropzone" data-accept="product" role="listitem" aria-label="Drop product innovations here"></div>
+        
+        <span class="dropzone-label">⚙️ Process Innovation</span>
+        <div class="dropzone" data-accept="process" role="listitem" aria-label="Drop process innovations here"></div>
+        
+        <span class="dropzone-label">🤝 Service Innovation</span>
+        <div class="dropzone" data-accept="service" role="listitem" aria-label="Drop service innovations here"></div>
+        
+        <span class="dropzone-label">📢 Marketing Innovation</span>
+        <div class="dropzone" data-accept="marketing" role="listitem" aria-label="Drop marketing innovations here"></div>
+      </div>
+    </div>
+    
+    <!-- Controls -->
+    <div id="controls">
+      <button id="tryAgainBtn" class="primary-btn" aria-label="Clear mistakes and try again">🔄 Try Again</button>
+      <button id="resetBtn" class="primary-btn" aria-label="Reset game with new random items">✨ New Game</button>
+    </div>
+    
+    <!-- Result -->
+    <div id="result" class="hidden" aria-live="polite"></div>
+    
+    <!-- Score History -->
+    <div id="scoreHistory"></div>
+    
+    <div class="reset-link" id="reset-history" role="button" tabindex="0">🗑️ Clear score history</div>
+  </div>
+  
+  <!-- Success Ribbon -->
+  <div id="successRibbon" role="alert" aria-live="assertive">
+    <span>🎉</span>
+    <span>Excellent Work! Perfect Score!</span>
+    <span>🎉</span>
+  </div>
+  
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script>
+    // ===== GAME DATA =====
+    const GAME_VERSION = "2.0";
+    
+    const database = {
+      product: ["Apple AirPods","Dyson Hairdryer","Nintendo Switch","GoPro Camera","Sony Walkman"],
+      process: ["Toyota JIT system","Amazon warehouse robotics","Pilkington float glass process"],
+      service: ["Uber Eats","Revolut","Netflix Streaming","Spotify Streaming","Duolingo Language App"],
+      marketing: ["Netflix subscription model","Direct-to-consumer sales","Referral reward system"]
+    };
+    
+    const hints = {
+      product: "💡 Think: Is this a new physical or digital *thing* customers can hold or use?",
+      process: "💡 Think: Does this change *how* something is made or delivered internally?",
+      service: "💡 Think: Does this improve how customers *experience* or access the offering?",
+      marketing: "💡 Think: Does this change how the product is *promoted, priced, or sold*?"
+    };
+
+    // ===== GAME STATE =====
+    let audioCtx = null;
+    let confettiActive = false;
+    let confettiCanvas, ctx, confettiPieces = [], animationFrameId = null;
+    let currentItems = [];
+    let matchedCount = 0;
+
+    // ===== AUDIO (Web Audio API - no external files) =====
+    function initAudio() {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch(e) { console.debug('Web Audio not supported'); }
+    }
+    function playSound(type) {
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const oscillator = audioCtx.createOscillator(), gainNode = audioCtx.createGain();
+      oscillator.connect(gainNode); gainNode.connect(audioCtx.destination);
+      if (type === 'correct') {
+        oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+        oscillator.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        oscillator.start(audioCtx.currentTime); oscillator.stop(audioCtx.currentTime + 0.3);
+      } else if (type === 'incorrect') {
+        oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+        oscillator.frequency.setValueAtTime(150, audioCtx.currentTime + 0.1);
+        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+        oscillator.start(audioCtx.currentTime); oscillator.stop(audioCtx.currentTime + 0.2);
+      } else if (type === 'drop') {
+        oscillator.frequency.setValueAtTime(400, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+        oscillator.start(audioCtx.currentTime); oscillator.stop(audioCtx.currentTime + 0.15);
+      } else if (type === 'win') {
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.1 + 0.3);
+          osc.start(audioCtx.currentTime + i * 0.1); osc.stop(audioCtx.currentTime + i * 0.1 + 0.3);
+        });
+      }
+    }
+
+    // ===== PARTICLES =====
+    function initParticles() {
+      const canvas = document.getElementById('particle-canvas'); if (!canvas) return;
+      const pCtx = canvas.getContext('2d'); canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const particles = [], particleCount = 50;
+      class Particle {
+        constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.size = Math.random() * 3 + 1; this.speedX = Math.random() * 1 - 0.5; this.speedY = Math.random() * 1 - 0.5; this.color = `rgba(255, 255, 255, ${Math.random() * 0.5})`; }
+        update() { this.x += this.speedX; this.y += this.speedY; if (this.x > canvas.width) this.x = 0; if (this.x < 0) this.x = canvas.width; if (this.y > canvas.height) this.y = 0; if (this.y < 0) this.y = canvas.height; }
+        draw() { pCtx.fillStyle = this.color; pCtx.beginPath(); pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2); pCtx.fill(); }
+      }
+      function init() { for (let i = 0; i < particleCount; i++) particles.push(new Particle()); }
+      function animate() { pCtx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
+      init(); animate();
+      window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    }
+
+    // ===== RANDOM ITEM PICKER =====
+    function pickRandomItems() {
+      const pick = (arr, n) => [...arr].sort(() => Math.random() - 0.5).slice(0, n);
+      let selected = [];
+      pick(database.product, 4).forEach(x => selected.push({ text: x, type: "product" }));
+      pick(database.process, 2).forEach(x => selected.push({ text: x, type: "process" }));
+      pick(database.service, 4).forEach(x => selected.push({ text: x, type: "service" }));
+      pick(database.marketing, 2).forEach(x => selected.push({ text: x, type: "marketing" }));
+      return selected.sort(() => Math.random() - 0.5);
+    }
+
+    // ===== BUILD PROGRESS BAR =====
+    function buildProgressBar() {
+      const bar = document.getElementById('progress-bar');
+      bar.innerHTML = '';
+      currentItems.forEach((_, index) => {
+        const item = document.createElement('div');
+        item.className = 'progress-item';
+        item.id = `progress-${index}`;
+        item.textContent = index + 1;
+        item.setAttribute('aria-label', `Item ${index + 1}`);
+        bar.appendChild(item);
+      });
+    }
+    function updateProgress(index, isCorrect) {
+      const item = document.getElementById(`progress-${index}`);
+      if (item) {
+        item.classList.remove('incorrect');
+        item.classList.add(isCorrect ? 'completed' : 'incorrect');
+      }
+    }
+    function resetProgress() {
+      document.querySelectorAll('.progress-item').forEach(item => item.classList.remove('completed', 'incorrect'));
+    }
+
+    // ===== RENDER ITEMS =====
+    function renderItems() {
+      const container = document.getElementById("examples");
+      container.innerHTML = "";
+      currentItems.forEach((obj, idx) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.setAttribute('draggable', 'true');
+        div.setAttribute('role', 'listitem');
+        div.setAttribute('aria-label', `Drag ${obj.text} to match its innovation type`);
+        div.setAttribute('tabindex', '0');
+        div.dataset.type = obj.type;
+        div.dataset.index = idx;
+        div.id = "item" + idx;
+        div.innerText = obj.text;
+        container.appendChild(div);
+        setupDragEvents(div);
+      });
+      buildProgressBar();
+    }
+
+    // ===== DRAG & DROP (with touch support) =====
+    function setupDragEvents(item) {
+      // Desktop drag
+      item.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', item.id);
+        item.classList.add('dragging');
+        playSound('drop');
+      });
+      item.addEventListener('dragend', () => item.classList.remove('dragging'));
+      
+      // Touch support
+      let touchStartX, touchStartY, originalParent, originalNext;
+      item.addEventListener('touchstart', e => {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        originalParent = item.parentElement;
+        originalNext = item.nextSibling;
+        item.classList.add('dragging');
+        item.style.position = 'fixed';
+        item.style.zIndex = '1000';
+        item.style.width = item.offsetWidth + 'px';
+        e.preventDefault();
+      }, {passive: false});
+      
+      item.addEventListener('touchmove', e => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        item.style.left = touch.clientX - item.offsetWidth/2 + 'px';
+        item.style.top = touch.clientY - item.offsetHeight/2 + 'px';
+        
+        // Check for dropzone under touch
+        const dropzone = document.elementFromPoint(touch.clientX, touch.clientY);
+        document.querySelectorAll('.dropzone').forEach(z => z.classList.remove('hovered'));
+        if (dropzone && dropzone.classList.contains('dropzone')) {
+          dropzone.classList.add('hovered');
+        }
+      }, {passive: false});
+      
+      item.addEventListener('touchend', e => {
+        item.classList.remove('dragging');
+        item.style.position = '';
+        item.style.left = '';
+        item.style.top = '';
+        item.style.width = '';
+        item.style.zIndex = '';
+        
+        const dropzone = document.elementFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        document.querySelectorAll('.dropzone').forEach(z => z.classList.remove('hovered'));
+        
+        if (dropzone && dropzone.classList.contains('dropzone')) {
+          dropzone.appendChild(item);
+          evaluateItem(item, dropzone, item.dataset.index);
+          checkForWin();
+        } else {
+          // Return to original position
+          if (originalNext) originalParent.insertBefore(item, originalNext);
+          else originalParent.appendChild(item);
+        }
+        playSound('drop');
+      });
+      
+      // Keyboard support
+      item.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          // Simple keyboard: cycle through dropzones on Enter
+          const dropzones = document.querySelectorAll('.dropzone');
+          let currentZone = Array.from(dropzones).find(z => z.contains(item));
+          let nextIndex = currentZone ? (Array.from(dropzones).indexOf(currentZone) + 1) % dropzones.length : 0;
+          dropzones[nextIndex].appendChild(item);
+          evaluateItem(item, dropzones[nextIndex], item.dataset.index);
+          checkForWin();
+          playSound('drop');
+        }
+      });
+    }
+
+    // Setup dropzones
+    document.querySelectorAll('.dropzone').forEach(zone => {
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('hovered'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('hovered'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('hovered');
+        const id = e.dataTransfer.getData('text/plain');
+        const item = document.getElementById(id);
+        if (item) {
+          zone.appendChild(item);
+          evaluateItem(item, zone, item.dataset.index);
+          checkForWin();
+          playSound('drop');
+        }
+      });
+    });
+
+    // ===== EVALUATE DROP =====
+    function evaluateItem(item, zone, index) {
+      item.classList.remove('correct', 'incorrect');
+      const oldHint = item.querySelector('.hint');
+      if (oldHint) oldHint.remove();
+      
+      const correctType = zone.dataset.accept;
+      const isCorrect = item.dataset.type === correctType;
+      
+      if (isCorrect) {
+        item.classList.add('correct');
+        item.innerHTML = '✓ ' + item.innerText;
+        playSound('correct');
+        updateProgress(index, true);
+        if (!item.dataset.matched) {
+          item.dataset.matched = 'true';
+          matchedCount++;
+        }
+      } else {
+        item.classList.add('incorrect');
+        item.innerHTML = '✕ ' + item.innerText;
+        const hintBox = document.createElement('div');
+        hintBox.className = 'hint';
+        hintBox.innerText = hints[correctType];
+        item.appendChild(hintBox);
+        playSound('incorrect');
+        updateProgress(index, false);
+        // Allow retry: remove matched flag
+        if (item.dataset.matched) {
+          delete item.dataset.matched;
+          matchedCount = Math.max(0, matchedCount - 1);
+        }
+      }
+      // Update dropzone visual state
+      zone.classList.toggle('has-items', zone.querySelectorAll('.item').length > 0);
+    }
+
+    // ===== WIN CHECK =====
+    function checkForWin() {
+      const total = currentItems.length;
+      if (matchedCount === total && total > 0) {
+        showSuccessRibbon();
+        startConfetti();
+        updateScoreHistory('Perfect');
+        showResult(total, total, true);
+      }
+    }
+
+    // ===== RESULT DISPLAY =====
+    function showResult(score, total, isPerfect) {
+      const resultDiv = document.getElementById('result');
+      resultDiv.classList.remove('hidden');
+      let message = '';
+      if (isPerfect) {
+        message = '🎉 Perfect! You\'re an innovation expert!';
+        playSound('win');
+      } else if (score >= total * 0.7) {
+        message = '🌟 Great job! You really understand innovation types!';
+        playSound('correct');
+      } else if (score >= total * 0.5) {
+        message = '👍 Good effort! Review the hints and try again!';
+        playSound('click');
+      } else {
+        message = '📚 Keep learning! Use the hints and reset to try again!';
+        playSound('incorrect');
+      }
+      resultDiv.innerHTML = `
+        <h3>${isPerfect ? '🏆 Amazing!' : '📊 Results'}</h3>
+        <span class="score">${score} / ${total}</span>
+        <p class="message">${message}</p>
+      `;
+      setTimeout(() => { resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 300);
+    }
+
+    // ===== SCORE HISTORY =====
+    function updateScoreHistory(score) {
+      let history = JSON.parse(localStorage.getItem('innovationScores')) || [];
+      history.unshift({ date: new Date().toLocaleString(), score });
+      history = history.slice(0, 10); // Keep last 10
+      localStorage.setItem('innovationScores', JSON.stringify(history));
+      renderScoreHistory();
+    }
+    function renderScoreHistory() {
+      let history = JSON.parse(localStorage.getItem('innovationScores')) || [];
+      const box = document.getElementById('scoreHistory');
+      if (history.length === 0) { box.innerHTML = ''; return; }
+      box.innerHTML = `
+        <h4>📈 Your Recent Scores</h4>
+        <ul>${history.map(h => `<li>✅ ${h.score} — ${h.date}</li>`).join('')}</ul>
+      `;
+    }
+
+    // ===== SUCCESS RIBBON =====
+    function showSuccessRibbon() {
+      const ribbon = document.getElementById('successRibbon');
+      ribbon.classList.add('show');
+      setTimeout(() => ribbon.classList.remove('show'), 4000);
+    }
+
+    // ===== CONFETTI (Enhanced) =====
+    function initConfetti() {
+      confettiCanvas = document.getElementById('confetti-canvas'); if (!confettiCanvas) return;
+      ctx = confettiCanvas.getContext('2d'); if (!ctx) return; resizeCanvas();
+      window.addEventListener('resize', () => { clearTimeout(window._confettiResize); window._confettiResize = setTimeout(resizeCanvas, 150); });
+    }
+    function resizeCanvas() { if (confettiCanvas) { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; } }
+    function createConfettiPiece() {
+      const colors = ["#2F74A5", "#4CA6D9", "#1E2B44", "#87CEFA", "#6EC1E4", "#FFD700", "#FF6B6B", "#4CAF50", "#FF9800", "#E91E63"];
+      const shapes = ['rect', 'circle', 'triangle', 'star'];
+      return { x: Math.random() * confettiCanvas.width, y: Math.random() * -50 - 20, size: Math.random() * 10 + 5, angle: Math.random() * Math.PI * 2, speed: Math.random() * 3 + 2, rotation: (Math.random() - 0.5) * 0.1, color: colors[Math.floor(Math.random() * colors.length)], shape: shapes[Math.floor(Math.random() * shapes.length)], opacity: Math.random() * 0.4 + 0.6, wind: (Math.random() - 0.5) * 1, wobble: Math.random() * Math.PI * 2 };
+    }
+    function drawConfetti() {
+      if (!confettiActive || !ctx) return;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.1)'; ctx.fillRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter(piece => {
+        piece.y += piece.speed; piece.x += piece.wind + Math.sin(piece.wobble) * 2; piece.angle += piece.rotation; piece.wobble += 0.05;
+        if (piece.y > confettiCanvas.height + 50) return false;
+        ctx.save(); ctx.translate(piece.x, piece.y); ctx.rotate(piece.angle); ctx.globalAlpha = piece.opacity; ctx.fillStyle = piece.color;
+        if (piece.shape === 'rect') ctx.fillRect(-piece.size/2, -piece.size/2, piece.size, piece.size * 1.5);
+        else if (piece.shape === 'circle') { ctx.beginPath(); ctx.arc(0, 0, piece.size/2, 0, Math.PI * 2); ctx.fill(); }
+        else if (piece.shape === 'triangle') { ctx.beginPath(); ctx.moveTo(0, -piece.size/2); ctx.lineTo(-piece.size/2, piece.size/2); ctx.lineTo(piece.size/2, piece.size/2); ctx.closePath(); ctx.fill(); }
+        else if (piece.shape === 'star') { for (let i = 0; i < 5; i++) { ctx.lineTo(Math.cos((18 + i * 72) * Math.PI / 180) * piece.size/2, -Math.sin((18 + i * 72) * Math.PI / 180) * piece.size/2); ctx.lineTo(Math.cos((54 + i * 72) * Math.PI / 180) * piece.size/4, -Math.sin((54 + i * 72) * Math.PI / 180) * piece.size/4); } ctx.closePath(); ctx.fill(); }
+        ctx.restore(); return true;
+      });
+      if (confettiPieces.length < 200 && Math.random() > 0.7) confettiPieces.push(createConfettiPiece());
+      animationFrameId = requestAnimationFrame(drawConfetti);
+    }
+    function startConfetti(duration = 5000) { if (confettiActive) return; confettiActive = true; confettiPieces = []; for (let i = 0; i < 150; i++) confettiPieces.push(createConfettiPiece()); drawConfetti(); if (duration > 0) setTimeout(stopConfetti, duration); }
+    function stopConfetti() { confettiActive = false; if (animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; } if (ctx && confettiCanvas) ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); confettiPieces = []; }
+
+    // ===== SPARKLES =====
+    function createSparkles(element) {
+      const rect = element.getBoundingClientRect();
+      for (let i = 0; i < 10; i++) {
+        const sparkle = document.createElement('div'); sparkle.className = 'sparkle';
+        sparkle.style.left = rect.left + rect.width/2 + (Math.random() - 0.5) * 100 + 'px';
+        sparkle.style.top = rect.top + rect.height/2 + (Math.random() - 0.5) * 50 + 'px';
+        sparkle.style.background = `hsl(${Math.random() * 60 + 40}, 100%, 50%)`;
+        document.body.appendChild(sparkle);
+        setTimeout(() => sparkle.remove(), 1500);
+      }
+    }
+
+    // ===== BUTTON HANDLERS =====
+    function tryAgain() {
+      // Return all items to examples column, clear feedback
+      const examples = document.getElementById('examples');
+      document.querySelectorAll('.item').forEach(item => {
+        item.classList.remove('correct', 'incorrect');
+        item.innerHTML = item.innerText.replace(/^[✓✕]\s*/, '');
+        const hint = item.querySelector('.hint'); if (hint) hint.remove();
+        delete item.dataset.matched;
+        examples.appendChild(item);
+      });
+      // Clear dropzones
+      document.querySelectorAll('.dropzone').forEach(zone => {
+        zone.classList.remove('has-items', 'hovered');
+      });
+      matchedCount = 0;
+      resetProgress();
+      document.getElementById('result').classList.add('hidden');
+      createSparkles(document.getElementById('tryAgainBtn'));
+      playSound('click');
+    }
+    
+    function resetGame() {
+      if (!confirm('🔄 Start a new game with different random items?')) return;
+      currentItems = pickRandomItems();
+      matchedCount = 0;
+      renderItems();
+      document.getElementById('result').classList.add('hidden');
+      document.querySelectorAll('.dropzone').forEach(zone => {
+        zone.classList.remove('has-items', 'hovered');
+        zone.innerHTML = '';
+      });
+      createSparkles(document.getElementById('resetBtn'));
+      playSound('click');
+    }
+    
+    function clearHistory() {
+      if (confirm('🗑️ Clear your score history?')) {
+        localStorage.removeItem('innovationScores');
+        renderScoreHistory();
+        createSparkles(document.getElementById('reset-history'));
+      }
+    }
+
+    // ===== DARK MODE =====
+    function initTheme() {
+      const saved = localStorage.getItem('innovationTheme');
+      if (saved === 'dark') document.body.classList.add('dark');
+      updateThemeButton();
+    }
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('innovationTheme', document.body.classList.contains('dark') ? 'dark' : 'light');
+      updateThemeButton();
+      createSparkles(document.getElementById('themeToggle'));
+    }
+    function updateThemeButton() {
+      const btn = document.getElementById('themeToggle');
+      btn.textContent = document.body.classList.contains('dark') ? '☀️ Light Mode' : '🌙 Dark Mode';
+      btn.setAttribute('aria-label', document.body.classList.contains('dark') ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', () => {
+      initAudio();
+      initParticles();
+      initConfetti();
+      initTheme();
+      
+      currentItems = pickRandomItems();
+      renderItems();
+      renderScoreHistory();
+      
+      // Event listeners
+      document.getElementById('tryAgainBtn').addEventListener('click', tryAgain);
+      document.getElementById('resetBtn').addEventListener('click', resetGame);
+      document.getElementById('reset-history').addEventListener('click', clearHistory);
+      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+      
+      // Keyboard support for reset-history link
+      document.getElementById('reset-history').addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clearHistory(); }
+      });
+    });
+  </script>
+</body>
+</html>
